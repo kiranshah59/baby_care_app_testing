@@ -1,15 +1,28 @@
 """
 base_page.py - Foundation Page Object class with standard mobile driver actions
-and Flutter/UiAutomator2 tap helpers.
+and Flutter/UiAutomator2 inspection helpers.
 """
 import os
 import time
+import xml.etree.ElementTree as ET
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from appium.webdriver.common.appiumby import AppiumBy
 
 
 class BasePage:
+    ERROR_KEYWORDS = (
+        "an error occurred",
+        "something went wrong",
+        "try again later",
+        "failed",
+        "error",
+        "invalid",
+        "required",
+        "cannot",
+        "unable to",
+    )
+
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(driver, 15)
@@ -82,4 +95,63 @@ class BasePage:
                 return True
             except Exception:
                 continue
+        return False
+
+    def get_all_labels(self):
+        """Return ordered unique non-empty content-desc, text, and hint strings on screen."""
+        labels = []
+        try:
+            root = ET.fromstring(self.driver.page_source)
+            for elem in root.iter():
+                for key in ("content-desc", "text", "hint"):
+                    val = (elem.attrib.get(key) or "").strip()
+                    if val and val not in labels:
+                        labels.append(val)
+        except Exception:
+            pass
+        return labels
+
+    def get_clickable_nodes(self):
+        """Parse current UI XML and return metadata dicts for enabled clickable nodes."""
+        nodes = []
+        try:
+            root = ET.fromstring(self.driver.page_source)
+            for elem in root.iter():
+                if elem.attrib.get("clickable") == "true" and elem.attrib.get("enabled") == "true":
+                    desc = (elem.attrib.get("content-desc") or "").strip()
+                    text = (elem.attrib.get("text") or "").strip()
+                    hint = (elem.attrib.get("hint") or "").strip()
+                    nodes.append({
+                        "desc": desc,
+                        "text": text,
+                        "hint": hint,
+                        "label": desc or text or hint,
+                        "bounds": elem.attrib.get("bounds", ""),
+                        "class": elem.attrib.get("class", ""),
+                    })
+        except Exception:
+            pass
+        return nodes
+
+    def detect_errors(self, context_label=""):
+        """Inspect visible labels for any error banner, toast, or validation warning."""
+        found = [
+            lbl for lbl in self.get_all_labels()
+            if any(err in lbl.lower() for err in self.ERROR_KEYWORDS)
+        ]
+        tag = f" - {context_label}" if context_label else ""
+        if found:
+            print(f"  [ERROR DETECTED{tag}]: {found}")
+        else:
+            print(f"  [Check{tag}] No visible error text detected.")
+        return found
+
+    def dismiss_update_dialog_if_present(self):
+        """Dismiss 'Update App?' prompt with 'LATER' when present."""
+        page = self.driver.page_source.lower()
+        if "update app" in page or "later" in page:
+            if self.click_by_desc_or_contains("LATER", timeout=3):
+                print("  [Dialog] Dismissed 'Update App?' via 'LATER' ✓")
+                time.sleep(1.5)
+                return True
         return False
