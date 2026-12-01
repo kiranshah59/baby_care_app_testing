@@ -1,11 +1,13 @@
 """
-base_page.py - Foundation Page Object class with standard mobile driver actions.
+base_page.py - Foundation Page Object class with standard mobile driver actions
+and Flutter/UiAutomator2 tap helpers.
 """
+import os
+import time
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from appium.webdriver.common.appiumby import AppiumBy
-import time
-import os
+
 
 class BasePage:
     def __init__(self, driver):
@@ -25,6 +27,13 @@ class BasePage:
     def tap(self, x, y):
         """Tap specific screen coordinate."""
         self.driver.tap([(x, y)])
+
+    def tap_element_center(self, elem):
+        """Tap exact center coordinates of a located element (reliable on Flutter GestureDetectors)."""
+        rect = elem.rect
+        cx = int(rect["x"] + rect["width"] / 2)
+        cy = int(rect["y"] + rect["height"] / 2)
+        self.tap(cx, cy)
 
     def swipe(self, start_x, start_y, end_x, end_y, duration_ms=500):
         """Perform directional swipe gesture."""
@@ -52,8 +61,25 @@ class BasePage:
             return False
 
     def hide_keyboard(self):
-        """Safely dismiss keyboard."""
+        """Safely dismiss keyboard only when shown (never triggers Back if hidden)."""
         try:
-            self.driver.hide_keyboard()
+            if self.driver.is_keyboard_shown():
+                self.driver.hide_keyboard()
+                time.sleep(0.5)
         except Exception:
-            self.driver.back()
+            pass
+
+    def click_by_desc_or_contains(self, keyword, timeout=5):
+        """Locate an element by ACCESSIBILITY_ID or UiAutomator and tap its center."""
+        for by, locator, wait_s in (
+            (AppiumBy.ACCESSIBILITY_ID, keyword, 2),
+            (AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().descriptionContains("{keyword}")', timeout),
+            (AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().textContains("{keyword}")', 2),
+        ):
+            try:
+                elem = self.find_element(by, locator, timeout=wait_s)
+                self.tap_element_center(elem)
+                return True
+            except Exception:
+                continue
+        return False
