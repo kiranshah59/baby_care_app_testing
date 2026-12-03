@@ -38,7 +38,7 @@ class PlanningPage(BasePage):
         "unable to",
     )
 
-    # ── Shared XML / Page Inspection Helpers ───────────────────────────
+    # ── Shared XML / Page Inspection Helpers
 
     def _get_clickable_nodes(self):
         """Parse current UI hierarchy and return list of dicts for clickable elements."""
@@ -122,7 +122,7 @@ class PlanningPage(BasePage):
         except Exception:
             pass
 
-    # ── Step 1 & 2: Planning Tab + Add Phase ('third baby') ────────────
+    # Step 1 & 2: Planning Tab + Add Phase ('third baby')
 
     def _complete_active_pregnancy_phase(self):
         """
@@ -395,7 +395,7 @@ class PlanningPage(BasePage):
         report["errors"].extend(self.detect_errors("after Continue"))
         return report
 
-    # ── Step 4: Prep Tab -> Add Period -> Start/End Date -> Add Log ────
+    # Step 4: Prep Tab -> Add Period -> Start/End Date -> Add Log
 
     def ensure_planning_bottom_nav(self):
         """Make sure we are on the Planning tab so 'Cycle | Prep | Health | Shop' is visible."""

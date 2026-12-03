@@ -55,7 +55,7 @@ def grant_notification_permission():
          "android.permission.POST_NOTIFICATIONS"],
         capture_output=True
     )
-    print("✅ Notification permission granted")
+    print(" Notification permission granted")
 
 
 # ─── TAP HELPER ───────────────────────────────────────────────────────
@@ -72,18 +72,18 @@ def complete_onboarding(driver, step_name="initial"):
       Page 2: 'From early weeks...'       -> Continue   (tap 540, 2250)
       Page 3: 'Not just tracking...'      -> Get started (tap 540, 2250)
     """
-    print(f"\n📱 Navigating onboarding pages ({step_name})...")
+    print(f"\n Navigating onboarding pages ({step_name})...")
     time.sleep(2)
     tap(driver, 540, 2250)
-    print("  ✅ Step 1: Continue")
+    print("   Step 1: Continue")
 
     time.sleep(2)
     tap(driver, 540, 2250)
-    print("  ✅ Step 2: Continue")
+    print("   Step 2: Continue")
 
     time.sleep(2)
     tap(driver, 540, 2250)
-    print("  ✅ Step 3: Get started")
+    print("   Step 3: Get started")
 
     time.sleep(2)
 
@@ -91,7 +91,7 @@ def complete_onboarding(driver, step_name="initial"):
 # ─── FILL SIGNUP FORM ─────────────────────────────────────────────────
 def fill_signup_form(driver):
     """Fills the 6 fields on the signup screen."""
-    print("\n📝 Filling signup form...")
+    print("\n Filling signup form...")
     time.sleep(2)
 
     # Find editable text inputs
@@ -114,12 +114,12 @@ def fill_signup_form(driver):
                 time.sleep(0.3)
                 fields[i].clear()
                 fields[i].send_keys(val)
-                print(f"  ✅ {label}: '{val}'")
+                print(f"   {label}: '{val}'")
                 time.sleep(0.3)
             except Exception as e:
-                print(f"  ⚠️ Could not fill {label} directly: {e}")
+                print(f"   Could not fill {label} directly: {e}")
         else:
-            print(f"  ℹ️ Field index {i} ({label}) not visible, will be filled after scroll")
+            print(f"   Field index {i} ({label}) not visible, will be filled after scroll")
 
     # Hide keyboard
     try:
@@ -132,11 +132,11 @@ def fill_signup_form(driver):
 # ─── SUBMIT SIGNUP ────────────────────────────────────────────────────
 def submit_signup(driver):
     """Scroll down to reveal 'Sign up' button and click it."""
-    print("\n⏳ Scrolling down to 'Sign up' button...")
+    print("\n Scrolling down to 'Sign up' button...")
     driver.swipe(540, 1800, 540, 600, 500)
     time.sleep(2)
 
-    print("👉 Clicking 'Sign up' button...")
+    print(" Clicking 'Sign up' button...")
     # Tapping Sign up button
     tap(driver, 540, 1630)
     time.sleep(3)
@@ -150,21 +150,21 @@ def handle_post_signup_redirection(driver):
     - If redirected to Sign-in page / Log in: fills signin credentials or logs in.
     - If redirected to Home / Dashboard: verifies success.
     """
-    print("\n🔍 Checking post-signup redirection screen...")
+    print("\n Checking post-signup redirection screen...")
     time.sleep(3)
 
     # Check for text or buttons indicating Onboarding, SignIn, or Dashboard
     page_source = driver.page_source.lower()
 
     if "calm in the chaos" in page_source or "continue" in page_source:
-        print("➡️ Detected redirection to: ONBOARDING PAGE")
+        print(" Detected redirection to: ONBOARDING PAGE")
         screenshot(driver, "03_redirected_to_onboarding")
         print("Completing post-signup onboarding...")
         complete_onboarding(driver, step_name="post-signup")
         screenshot(driver, "04_after_post_onboarding")
 
     elif "login" in page_source or "sign in" in page_source or "welcome back" in page_source:
-        print("➡️ Detected redirection to: SIGN-IN PAGE")
+        print(" Detected redirection to: SIGN-IN PAGE")
         screenshot(driver, "03_redirected_to_signin")
         handle_signin(driver)
         screenshot(driver, "04_after_signin")
@@ -174,7 +174,7 @@ def handle_post_signup_redirection(driver):
         screenshot(driver, "03_dashboard_home")
 
     else:
-        print("ℹ️ Handling generic redirection (checking Onboarding/Signin buttons)...")
+        print(" Handling generic redirection (checking Onboarding/Signin buttons)...")
         # Attempt to tap Continue / Get started if on onboarding
         try:
             continue_elem = driver.find_elements(AppiumBy.XPATH, "//*[contains(@text, 'Continue') or contains(@text, 'Get started')]")
@@ -205,10 +205,10 @@ def handle_signin(driver):
             # Tap Sign in
             time.sleep(1)
             tap(driver, 540, 1500)
-            print("✅ Submitted Sign-in")
+            print(" Submitted Sign-in")
             time.sleep(3)
     except Exception as e:
-        print(f"⚠️ Sign-in helper notice: {e}")
+        print(f" Sign-in helper notice: {e}")
 
 
 # ─── SCREENSHOT HELPER ────────────────────────────────────────────────
@@ -226,50 +226,50 @@ def test_signup():
     driver = None
     try:
         print("=" * 60)
-        print("🚀 BABY CARE APP: FULL SIGNUP & REDIRECTION AUTOMATION")
+        print(" BABY CARE APP: FULL SIGNUP & REDIRECTION AUTOMATION")
         print("=" * 60)
 
         # 1. Bypass notification dialog
         grant_notification_permission()
 
         # 2. Launch App
-        print("\n📱 Step 1: Launching Baby Care App...")
+        print("\n Step 1: Launching Baby Care App...")
         driver = get_driver()
-        print("✅ App launched successfully")
+        print(" App launched successfully")
         time.sleep(2)
 
         # 3. Initial Onboarding to reach Signup
-        print("\n📱 Step 2: Passing initial onboarding...")
+        print("\n Step 2: Passing initial onboarding...")
         complete_onboarding(driver, step_name="initial")
         screenshot(driver, "01_signup_screen")
 
         # 4. Fill Signup Form
-        print("\n📱 Step 3: Entering user registration details...")
+        print("\n Step 3: Entering user registration details...")
         fill_signup_form(driver)
         screenshot(driver, "02_signup_filled")
 
         # 5. Click Sign up button
-        print("\n📱 Step 4: Submitting registration form...")
+        print("\n Step 4: Submitting registration form...")
         submit_signup(driver)
 
         # 6. Handle Redirection (Sign In or Onboarding)
-        print("\n📱 Step 5: Handling post-signup redirection...")
+        print("\n Step 5: Handling post-signup redirection...")
         handle_post_signup_redirection(driver)
 
         print("\n" + "=" * 60)
-        print("🎉 AUTOMATION FINISHED SUCCESSFULLY!")
+        print(" AUTOMATION FINISHED SUCCESSFULLY!")
         print("=" * 60)
 
     except Exception as e:
-        print(f"\n❌ AUTOMATION ERROR: {e}")
+        print(f"\n AUTOMATION ERROR: {e}")
         if driver:
             screenshot(driver, "error_state")
 
     finally:
         if driver:
-            print("\n🔚 Closing test driver session...")
+            print("\n Closing test driver session...")
             driver.quit()
-            print("✅ Session closed")
+            print(" Session closed")
 
 
 if __name__ == "__main__":

@@ -279,6 +279,14 @@ class PregnancyPage(BasePage):
             time.sleep(1.0)
 
             after = self.driver.page_source.lower()
+            if "continue this phase" in after or "phase transition" in after:
+                print("  [PregnancyPage] Handling 'Continue this phase?' transition dialog -> Continue")
+                self.click_by_desc_or_contains("Continue", timeout=4)
+                time.sleep(2.0)
+                if self._handle_pregnancy_phase_setup_if_needed():
+                    print("  [PregnancyPage] Switched to 'Pregnancy' tab ✓")
+                    return True
+                continue
             if "before switching to pregnancy" in after or "complete your planning phase" in after:
                 self._close_active_blocking_phase()
                 continue
